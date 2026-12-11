@@ -60,29 +60,34 @@ local function setup_net_get_command()
     local url = cmd.args
     vim.net.request(url, {}, function(err, response)
       if err then
-        vim.schedule(function()
-          vim.notify("NetGet failed: " .. tostring(err), vim.log.levels.ERROR)
-        end)
+        vim.notify("NetGet failed: " .. tostring(err), vim.log.levels.ERROR)
         return
       end
 
       local body = response and response.body or ""
-      vim.schedule(function()
-        local buf = vim.api.nvim_create_buf(true, true)
-        local lines = vim.split(body, "\n", { plain = true })
-        vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
-        vim.bo[buf].bufhidden = "wipe"
-        vim.bo[buf].modifiable = false
-        local is_json = pcall(vim.json.decode, body)
-        vim.bo[buf].filetype = is_json and "json" or "text"
-        vim.api.nvim_buf_set_name(buf, "net://" .. url)
-        vim.api.nvim_set_current_buf(buf)
-      end)
+      local buf = vim.api.nvim_create_buf(true, true)
+      vim.api.nvim_buf_set_lines(buf, 0, -1, false, body)
+      vim.bo[buf].bufhidden = "wipe"
+      vim.bo[buf].modifiable = false
+      local is_json = pcall(vim.json.decode, body)
+      vim.bo[buf].filetype = is_json and "json" or "text"
+      vim.api.nvim_buf_set_name(buf, "net://" .. url)
+      vim.api.nvim_set_current_buf(buf)
     end)
   end, { desc = "HTTP GET into scratch buffer", nargs = 1 })
 end
 
+---Enable the experimental native message and cmdline UI.
+local function setup_ui2()
+  local ok, ui2 = pcall(require, "vim._core.ui2")
+  if ok then
+    ui2.enable({ enable = true })
+  end
+end
+
 function M.setup()
+  setup_ui2()
+
   for k, v in pairs(options) do
     vim.opt[k] = v
   end

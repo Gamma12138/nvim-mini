@@ -66,7 +66,7 @@ function M.setup()
         return
       end
 
-      utils.apply(km.lsp, { buffer = bufnr })
+      utils.apply(km.lsp, { buf = bufnr })
     end,
   })
 end

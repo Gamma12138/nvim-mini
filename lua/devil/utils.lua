@@ -27,7 +27,7 @@ function M.set_keymaps(mappings)
 end
 
 --- Apply a mapping list with additional options merged into each mapping.
--- Useful for buffer-local LSP mappings (`{ buffer = bufnr }`), etc.
+-- Useful for buffer-local LSP mappings (`{ buf = bufnr }`), etc.
 -- @param mappings table[] mapping definitions
 -- @param extra_opts table|nil options merged into each `map.opts`
 function M.apply(mappings, extra_opts)

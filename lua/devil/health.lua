@@ -13,8 +13,8 @@ end
 ---Check Neovim baseline version.
 ---@param lines string[]
 local function check_neovim(lines)
-  local ok = vim.fn.has("nvim-0.12") == 1
-  push(lines, ok and "OK" or "WARN", "Neovim >= 0.12")
+  local ok = vim.fn.has("nvim-0.13") == 1
+  push(lines, ok and "OK" or "WARN", "Neovim >= 0.13")
 end
 
 ---Check each configured LSP executable.
@@ -59,8 +59,12 @@ local function check_treesitter(lines)
     return
   end
 
-  local ok_parser = pcall(vim.treesitter.get_parser, 0, lang)
-  push(lines, ok_parser and "OK" or "WARN", string.format("Treesitter parser for filetype `%s` (%s)", ft, lang))
+  local parser, err = vim.treesitter.get_parser(0, lang)
+  if parser then
+    push(lines, "OK", string.format("Treesitter parser for filetype `%s` (%s)", ft, lang))
+  else
+    push(lines, "WARN", string.format("Treesitter parser for filetype `%s` (%s): %s", ft, lang, err))
+  end
 end
 
 ---Render health report into a scratch markdown buffer.

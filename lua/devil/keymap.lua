@@ -63,7 +63,13 @@ M.general = {
   { mode = "n", lhs = "<leader>ch", rhs = "<cmd>KeymapHelp<CR>", desc = "Mapping cheatsheet" },
   { mode = "n", lhs = "<leader>dv", rhs = "<cmd>DiagVirtualLinesToggle<CR>", desc = "Toggle diagnostic virtual lines" },
   { mode = "n", lhs = "<leader>fu", rhs = "<cmd>Undotree<CR>", desc = "Open builtin undotree" },
-  { mode = "n", lhs = "<leader>fD", rhs = "<cmd>DiffTool<CR>", desc = "Open builtin diff tool" },
+  {
+    mode = "n",
+    lhs = "<leader>fD",
+    rhs = ":DiffTool ",
+    desc = "Open builtin diff tool",
+    opts = { silent = false },
+  },
   { mode = "n", lhs = "<leader>fb", rhs = picker.buffers, desc = "Find buffers" },
   { mode = "n", lhs = "<leader>fd", rhs = picker.diagnostics, desc = "Find diagnostics" },
   { mode = "n", lhs = "<leader>ff", rhs = picker.files, desc = "Find files" },
@@ -114,9 +120,7 @@ M.general = {
   {
     mode = "n",
     lhs = "<M-m>",
-    rhs = function()
-      require("mini.files").open()
-    end,
+    rhs = "<cmd>edit .<CR>",
     desc = "File explorer",
   },
 
@@ -204,7 +208,7 @@ M.lsp = {
     mode = "n",
     lhs = "[d",
     rhs = function()
-      vim.diagnostic.jump({ count = -1, float = { border = "rounded" } })
+      vim.diagnostic.jump({ count = -1 })
     end,
     desc = "Prev diagnostic",
   },
@@ -212,7 +216,7 @@ M.lsp = {
     mode = "n",
     lhs = "]d",
     rhs = function()
-      vim.diagnostic.jump({ count = 1, float = { border = "rounded" } })
+      vim.diagnostic.jump({ count = 1 })
     end,
     desc = "Next diagnostic",
   },

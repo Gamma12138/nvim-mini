@@ -2,9 +2,33 @@
 -- Each entry mirrors the settings used by vim.lsp.config/vim.lsp.enable.
 local M = {}
 
+local function is_nvim_config_dir(root)
+  if not root then
+    return false
+  end
+  return vim.fs.normalize(root) == vim.fs.normalize(vim.fn.stdpath("config"))
+end
+
+---Add Neovim runtime types for the config's own LuaLS workspace.
+local function extend_lua_ls_workspace(config)
+  if not is_nvim_config_dir(config.root_dir) then
+    return
+  end
+
+  config.settings = vim.tbl_deep_extend("force", config.settings or {}, {
+    Lua = {
+      runtime = { path = { "lua/?.lua", "lua/?/init.lua" } },
+      workspace = { library = { vim.env.VIMRUNTIME } },
+    },
+  })
+end
+
 M.servers = {
   -- Lua (lua_ls)
   lua_ls = {
+    before_init = function(_, config)
+      extend_lua_ls_workspace(config)
+    end,
     settings = {
       Lua = {
         runtime = { version = "LuaJIT" },

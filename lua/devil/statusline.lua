@@ -165,39 +165,7 @@ local function get_git()
 end
 
 local function get_diagnostics()
-  local all = vim.diagnostic.get(0)
-  if #all == 0 then
-    return ""
-  end
-
-  local counts = { error = 0, warn = 0, info = 0, hint = 0 }
-  for _, d in ipairs(all) do
-    if d.severity == vim.diagnostic.severity.ERROR then
-      counts.error = counts.error + 1
-    elseif d.severity == vim.diagnostic.severity.WARN then
-      counts.warn = counts.warn + 1
-    elseif d.severity == vim.diagnostic.severity.INFO then
-      counts.info = counts.info + 1
-    elseif d.severity == vim.diagnostic.severity.HINT then
-      counts.hint = counts.hint + 1
-    end
-  end
-
-  local parts = {}
-  if counts.error > 0 then
-    table.insert(parts, "%#StatusLineDiagError#E" .. counts.error .. "%*")
-  end
-  if counts.warn > 0 then
-    table.insert(parts, "%#StatusLineDiagWarn#W" .. counts.warn .. "%*")
-  end
-  if counts.info > 0 then
-    table.insert(parts, "%#StatusLineDiagInfo#I" .. counts.info .. "%*")
-  end
-  if counts.hint > 0 then
-    table.insert(parts, "%#StatusLineDiagHint#H" .. counts.hint .. "%*")
-  end
-
-  return table.concat(parts, " ")
+  return vim.diagnostic.status(0)
 end
 
 local function get_lsp()

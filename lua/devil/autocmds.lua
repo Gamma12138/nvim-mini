@@ -38,58 +38,6 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
   end,
 })
 
-local diag_augroup = vim.api.nvim_create_augroup("DevilDiagnosticTweaks", { clear = true })
-
--- Cache the default virtual_text configuration.
--- Note: This assumes you generally want virtual_text enabled globally.
----@type boolean|vim.diagnostic.Opts.VirtualText|fun(namespace: integer, bufnr:integer)
-local default_virt_text = vim.diagnostic.config().virtual_text
-
--- State table to track virtual_text hidden status per buffer.
----@type table<integer, boolean>
-local virt_text_hidden_by_buf = {}
-
-vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI", "DiagnosticChanged" }, {
-  group = diag_augroup,
-  callback = function()
-    local bufnr = vim.api.nvim_get_current_buf()
-    local is_virt_text_hidden = virt_text_hidden_by_buf[bufnr] == true
-
-    -- Get current line number (0-indexed for vim.diagnostic.get)
-    ---@type integer
-    local lnum = vim.api.nvim_win_get_cursor(0)[1] - 1
-
-    -- Get diagnostics for the current line
-    ---@type vim.Diagnostic[]
-    local diagnostics = vim.diagnostic.get(bufnr, { lnum = lnum })
-
-    ---@type boolean
-    local has_diagnostic = not vim.tbl_isempty(diagnostics)
-
-    -- State machine logic: Only update config if the state actually changes.
-    -- This significantly reduces API calls and redraw overhead.
-    if has_diagnostic and not is_virt_text_hidden then
-      -- Diagnostics exist on current line + virtual_text is visible -> Hide it
-      vim.diagnostic.show(nil, bufnr, nil, { virtual_text = false })
-      virt_text_hidden_by_buf[bufnr] = true
-    elseif not has_diagnostic and is_virt_text_hidden then
-      -- No diagnostics on current line + virtual_text is hidden -> Restore it
-      vim.diagnostic.show(nil, bufnr, nil, { virtual_text = default_virt_text })
-      virt_text_hidden_by_buf[bufnr] = false
-    end
-  end,
-})
-
--- Force a diagnostic redraw when exiting Insert mode.
--- Essential when 'update_in_insert = false' is set, ensuring
--- virtual_lines appear immediately upon entering Normal mode.
-vim.api.nvim_create_autocmd("InsertLeave", {
-  group = diag_augroup,
-  callback = function()
-    vim.diagnostic.show(nil, 0)
-  end,
-})
-
 local ts_augroup = vim.api.nvim_create_augroup("DevilTreesitter", { clear = true })
 local ts_missing_notified = {}
 vim.api.nvim_create_autocmd("FileType", {
@@ -109,9 +57,9 @@ vim.api.nvim_create_autocmd("FileType", {
       return
     end
 
-    local has_ts, _ = pcall(require, "nvim-treesitter")
-    if has_ts then
-      vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+    local ok_ts, ts = pcall(require, "nvim-treesitter")
+    if ok_ts then
+      vim.bo[args.buf].indentexpr = ts.indentexpr
     end
   end,
 })

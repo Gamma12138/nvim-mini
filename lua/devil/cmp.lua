@@ -8,19 +8,7 @@ local function pumvisible()
 end
 
 local function snippet_jumpable(dir)
-  if not vim.snippet or not vim.snippet.active then
-    return false
-  end
-  local ok, active = pcall(vim.snippet.active, { direction = dir })
-  if ok and active then
-    return true
-  end
-  ok, active = pcall(vim.snippet.active, { jump_dir = dir })
-  if ok and active then
-    return true
-  end
-  ok, active = pcall(vim.snippet.active)
-  return ok and active or false
+  return vim.snippet.active({ direction = dir })
 end
 
 M.mappings = {
@@ -153,37 +141,6 @@ local function setup_completion_hl_autocmd()
   apply_completion_hl()
 end
 
-local function shorten_middle(s, maxlen)
-  if not s then
-    return ""
-  end
-  if #s <= maxlen then
-    return s
-  end
-  if maxlen <= 5 then
-    return s:sub(1, maxlen)
-  end
-  local head = math.floor((maxlen - 1) * 0.6)
-  local tail = (maxlen - 1) - head
-  return s:sub(1, head) .. "…" .. s:sub(#s - tail + 1)
-end
-
-local function relpath(p)
-  if not p or p == "" then
-    return p
-  end
-  local cwd = vim.fn.fnamemodify(vim.fn.getcwd(), ":p")
-  local rp = vim.fn.fnamemodify(p, ":p")
-  if rp:sub(1, #cwd) == cwd then
-    local out = rp:sub(#cwd + 1)
-    if out:sub(1, 1) == "/" then
-      out = out:sub(2)
-    end
-    return out
-  end
-  return vim.fn.fnamemodify(p, ":~")
-end
-
 local kind_names = {}
 for k, v in pairs(vim.lsp.protocol.CompletionItemKind) do
   if type(k) == "string" then
@@ -191,24 +148,7 @@ for k, v in pairs(vim.lsp.protocol.CompletionItemKind) do
   end
 end
 
-local function make_item_preprocess(max_file_len)
-  return function(item)
-    local kind_id = item.kind
-    local label = item.label
-    local looks_like_path = type(label) == "string" and (label:find("/") or label:find("\\"))
-    local is_file_kind = (kind_id == 17 or kind_id == 19)
-
-    if is_file_kind or looks_like_path then
-      item.label = shorten_middle(relpath(label), max_file_len)
-    end
-
-    return item
-  end
-end
-
 local function setup_native_completion()
-  local max_file_len = 48
-  local item_preprocess = make_item_preprocess(max_file_len)
   local completion_attach_group = vim.api.nvim_create_augroup("DevilLspAttachCompletion", { clear = true })
 
   local function kind_hlgroup(kind_id)
@@ -230,15 +170,9 @@ local function setup_native_completion()
 
       vim.lsp.completion.enable(true, client.id, bufnr, {
         autotrigger = true,
-        item_preprocess = item_preprocess,
 
         convert = function(item)
-          local out = {
-            word = item.insertText or item.label,
-            abbr = item.label,
-            menu = "",
-            kind = "",
-          }
+          local out = { abbr = item.label, menu = "" }
 
           local hl, kind_name = kind_hlgroup(item.kind)
           if kind_name then

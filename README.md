@@ -6,12 +6,12 @@ Minimal Neovim configuration focused on built-in LSP and a small set of plugins.
 
 - Opinionated defaults for editor options.  
 - Built-in LSP configuration for Lua, Go, Rust, and Zig.  
-- Lightweight plugin set (Treesitter, TokyoNight, LSP config, LazyDev, fzf-lua, notify, conform, gitsigns, mini.icons).  
+- Lightweight plugin set (Treesitter, TokyoNight, LSP config, fzf-lua, conform, gitsigns, mini.icons).
 - Keymaps for common editing and LSP actions.  
 
 ## Requirements
 
-- Neovim 0.12+ (for `vim.lsp` and `vim.pack`).  
+- Neovim 0.13+ (for `vim.lsp`, `vim.pack` and experimental `ui2`).
 - Language servers installed locally (e.g. `lua-language-server`, `gopls`, `rust-analyzer`, `zls`).  
 
 ## Installation
@@ -57,7 +57,6 @@ Minimal Neovim configuration focused on built-in LSP and a small set of plugins.
         ├── keymap.lua      # general + LSP keymaps
         ├── local.example.lua # template for host-specific overrides
         ├── lsp.lua         # LSP server setup + LspAttach keymaps
-        ├── notify.lua      # nvim-notify config
         ├── picker.lua      # fzf-lua wrapper with fallbacks
         ├── plug.lua        # plugin list + config
         ├── servers.lua     # per-language server config
@@ -74,7 +73,8 @@ Minimal Neovim configuration focused on built-in LSP and a small set of plugins.
 
 ## Maintenance Commands
 
-- `:PackSync` install/sync plugins declared in `lua/devil/plug.lua`.
+- `:PackSync` install plugins declared in `lua/devil/plug.lua`.
+- `:packupdate` update installed plugins (builtin `vim.pack`, Neovim 0.13).
 - `:TSInstallAll` install configured Treesitter parsers.
 - `:DiagVirtualLinesToggle` toggle diagnostic virtual lines.
 - `:KeymapHelp` open built-in keymap cheatsheet.
