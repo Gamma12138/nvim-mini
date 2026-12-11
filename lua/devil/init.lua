@@ -4,7 +4,7 @@ require("devil.lsp").setup()
 require("devil.diag").setup()
 require("devil.help").setup()
 require("devil.health").setup()
-pcall(require, "devil.local")
+vim.npcall(require, "devil.local")
 
 local utils = require("devil.utils")
 utils.set_keymaps(require("devil.keymap").general)

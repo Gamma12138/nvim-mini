@@ -35,9 +35,9 @@ local function plug_setting()
   require("mini.icons").setup()
 
   require("devil.conform").setup()
-  local ok_fzf, _ = pcall(require, "fzf-lua")
-  if ok_fzf then
-    require("fzf-lua").setup({})
+  local fzf = vim.npcall(require, "fzf-lua")
+  if fzf then
+    fzf.setup({ ui_select = true })
   end
 
   require("gitsigns").setup({

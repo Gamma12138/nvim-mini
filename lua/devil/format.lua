@@ -9,8 +9,8 @@ function M.format(opts)
   local async = opts.async == true
   local timeout_ms = opts.timeout_ms or 3000
 
-  local ok_conform, conform = pcall(require, "conform")
-  if ok_conform and type(conform.format) == "function" then
+  local conform = vim.npcall(require, "conform")
+  if conform and type(conform.format) == "function" then
     conform.format({
       bufnr = bufnr,
       async = async,

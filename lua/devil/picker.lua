@@ -2,8 +2,8 @@ local M = {}
 
 local function with_fzf(fn)
   return function(...)
-    local ok, fzf = pcall(require, "fzf-lua")
-    if not ok then
+    local fzf = vim.npcall(require, "fzf-lua")
+    if not fzf then
       vim.notify("fzf-lua is not available yet; run :PackSync and restart Neovim", vim.log.levels.WARN)
       return
     end

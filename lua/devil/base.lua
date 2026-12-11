@@ -2,7 +2,7 @@ local options = {
   backup = false, -- create a backup file
   clipboard = "unnamedplus", -- allows neovim to access the system clipboard
   cmdheight = 0,
-  completeopt = { "menu", "menuone", "noselect", "popup", "nearest" }, -- mostly just for cmp
+  completeopt = { "menu", "menuone", "noselect", "popup", "nearest", "preselect" }, -- mostly just for cmp
   conceallevel = 0, -- so that `` is visible in markdown files
   fileencoding = "utf-8", -- the encoding written to a file
   hlsearch = true, -- highlight all matches on previous search pattern
@@ -42,11 +42,16 @@ local options = {
   wrap = false, -- display lines as one long line
   linebreak = true, -- companion to wrap, don't split words
   scrolloff = 8, -- minimal number of screen lines to keep above and below the cursor
+  scrolloffpad = 1, -- allow centering the cursor at the end of the file
   sidescrolloff = 8, -- minimal number of screen columns beside cursor if wrap is `false`
+  switchbuf = "useopen,usetab", -- reuse existing windows or tabs for jumps
   guifont = "Fira Code,Noto Color Emoji,FiraCode Nerd Font,Hack Nerd Font:h12", -- the font used in graphical neovim applications
   whichwrap = "bs<>[]hl", -- which "horizontal" keys are allowed to travel to prev/next line
+  messagesopt = "hit-enter,history:500,progress:c,timeout:2000",
 
   -- fold
+  foldmethod = "expr",
+  foldexpr = vim.treesitter.foldexpr,
   foldlevel = 99,
   foldcolumn = "1",
   foldlevelstart = 99,
@@ -79,9 +84,28 @@ end
 
 ---Enable the experimental native message and cmdline UI.
 local function setup_ui2()
-  local ok, ui2 = pcall(require, "vim._core.ui2")
-  if ok then
-    ui2.enable({ enable = true })
+  local ui2 = vim.npcall(require, "vim._core.ui2")
+  if ui2 then
+    ui2.enable({
+      enable = true,
+      msg = {
+        targets = {
+          default = "msg",
+          progress = "cmd",
+          lua_print = "cmd",
+          emsg = "cmd",
+          echoerr = "cmd",
+          lua_error = "cmd",
+          rpc_error = "cmd",
+          list_cmd = "cmd",
+          quickfix = "cmd",
+          shell_cmd = "cmd",
+          shell_out = "cmd",
+          shell_err = "cmd",
+          shell_ret = "cmd",
+        },
+      },
+    })
   end
 end
 
@@ -92,7 +116,7 @@ function M.setup()
     vim.opt[k] = v
   end
 
-  vim.opt.shortmess:append("cilmnrx") -- shorten vim messages, see :help 'shortmess'
+  vim.opt.shortmess:append("cilmnrxu") -- shorten vim messages, see :help 'shortmess'
   vim.opt.iskeyword:append("-") -- hyphenated words recognized by searches
   vim.opt.formatoptions:remove({ "c", "r", "o" }) -- don't insert the current comment leader automatically for auto-wrapping comments using 'textwidth', hitting <Enter> in insert mode, or hitting 'o' or 'O' in normal mode.
   vim.opt.runtimepath:remove("/usr/share/vim/vimfiles") -- separate vim plugins from neovim in case vim still in use

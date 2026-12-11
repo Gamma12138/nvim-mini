@@ -29,12 +29,20 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
       return
     end
 
-    local ok, gs = pcall(require, "gitsigns")
-    if not ok then
+    local gs = vim.npcall(require, "gitsigns")
+    if not gs then
       return
     end
 
     pcall(gs.attach, args.buf)
+  end,
+})
+
+local hl_augroup = vim.api.nvim_create_augroup("DevilTextHighlight", { clear = true })
+vim.api.nvim_create_autocmd({ "TextYankPost", "TextPutPost" }, {
+  group = hl_augroup,
+  callback = function()
+    vim.hl.hl_op({ higroup = "Visual", timeout = 200 })
   end,
 })
 
@@ -86,8 +94,8 @@ vim.api.nvim_create_autocmd("FileType", {
       return
     end
 
-    local ok_ts, ts = pcall(require, "nvim-treesitter")
-    if ok_ts then
+    local ts = vim.npcall(require, "nvim-treesitter")
+    if ts then
       vim.bo[args.buf].indentexpr = ts.indentexpr
     end
   end,

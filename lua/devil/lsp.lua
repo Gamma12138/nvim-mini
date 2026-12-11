@@ -42,6 +42,26 @@ local function setup_lsp_progress_echo()
   })
 end
 
+---Enable supported LSP presentation features for a buffer.
+---@param client vim.lsp.Client
+---@param bufnr integer
+local function enable_lsp_features(client, bufnr)
+  if client:supports_method("textDocument/inlayHint") then
+    vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
+  end
+
+  if
+    client:supports_method("textDocument/semanticTokens/full")
+    or client:supports_method("textDocument/semanticTokens/range")
+  then
+    vim.lsp.semantic_tokens.enable(true, { bufnr = bufnr })
+  end
+
+  if client:supports_method("textDocument/codeLens") then
+    vim.lsp.codelens.enable(true, { bufnr = bufnr })
+  end
+end
+
 ---Configure and enable LSP servers, completion, and LspAttach keymaps.
 function M.setup()
   for server, config in pairs(servers) do
@@ -62,10 +82,12 @@ function M.setup()
     group = lsp_attach_group,
     callback = function(args)
       local bufnr = args.buf
-      if not vim.lsp.get_client_by_id(args.data.client_id) then
+      local client = vim.lsp.get_client_by_id(args.data.client_id)
+      if not client then
         return
       end
 
+      enable_lsp_features(client, bufnr)
       utils.apply(km.lsp, { buf = bufnr })
     end,
   })
