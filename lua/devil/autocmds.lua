@@ -38,6 +38,35 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
   end,
 })
 
+local dir_augroup = vim.api.nvim_create_augroup("DevilDirIcons", { clear = true })
+local dir_icons_ns = vim.api.nvim_create_namespace("DevilDirIcons")
+
+vim.api.nvim_create_autocmd("User", {
+  group = dir_augroup,
+  pattern = "DirReadPost",
+  callback = function(args)
+    local buf = args.buf
+    local dir = vim.api.nvim_buf_get_name(buf)
+    local icons = require("mini.icons")
+
+    vim.api.nvim_buf_clear_namespace(buf, dir_icons_ns, 0, -1)
+    for i, line in ipairs(vim.api.nvim_buf_get_lines(buf, 0, -1, false)) do
+      local is_dir = line:sub(-1) == "/"
+      local name = is_dir and line:sub(1, -2) or line
+      local icon, hl
+      if is_dir then
+        icon, hl = icons.get("directory", name)
+      else
+        icon, hl = icons.get("file", vim.fs.joinpath(dir, name))
+      end
+      vim.api.nvim_buf_set_extmark(buf, dir_icons_ns, i - 1, 0, {
+        virt_text = { { icon .. " ", hl } },
+        virt_text_pos = "inline",
+      })
+    end
+  end,
+})
+
 local ts_augroup = vim.api.nvim_create_augroup("DevilTreesitter", { clear = true })
 local ts_missing_notified = {}
 vim.api.nvim_create_autocmd("FileType", {
